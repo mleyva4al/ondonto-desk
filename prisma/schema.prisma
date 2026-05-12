@@ -1,0 +1,341 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMIN
+  DENTIST
+  RECEPTIONIST
+}
+
+enum EstadoCita {
+  PROGRAMADA
+  CONFIRMADA
+  CANCELADA
+  NO_ASISTIO
+  COMPLETADA
+}
+
+enum EstatusExpediente {
+  PENDIENTE
+  EN_PROCESO
+  COMPLETADO
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+}
+
+enum EstatusCotizacion {
+  BORRADOR
+  ENVIADA
+  ACEPTADA
+  RECHAZADA
+}
+
+enum EstadoEspera {
+  ESPERANDO
+  CONTACTADO
+  AGENDADO
+  CANCELADO
+}
+
+enum EstadoFase {
+  PENDIENTE
+  EN_CURSO
+  TERMINADO
+}
+
+model Consultorio {
+  id        String   @id @default(cuid())
+  nombre    String
+  direccion String
+  telefono  String
+  logo_url  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  usuarios        User[]
+  pacientes       Paciente[]
+  citas           Cita[]
+  pagos           Pago[]
+  inventario      Inventario[]
+  cotizaciones    Cotizacion[]
+  listaEspera     ListaEspera[]
+  planes          PlanTratamiento[]
+  recetas         Receta[]
+  consentimientos Consentimiento[]
+  bloqueos        BloqueoHorario[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  nombre        String
+  email         String   @unique
+  password      String
+  rol           Rol      @default(RECEPTIONIST)
+  consultorioId String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  consultorio        Consultorio      @relation(fields: [consultorioId], references: [id])
+  citas              Cita[]
+  expedientesCreados ExpedienteClinico[]
+  listaEspera        ListaEspera[]
+  recetas            Receta[]         @relation("RecetasDentista")
+  bloqueos           BloqueoHorario[] @relation("BloqueosDentista")
+}
+
+model Paciente {
+  id               String    @id @default(cuid())
+  nombre           String
+  apellido         String
+  fecha_nacimiento DateTime?
+  telefono         String
+  email            String?
+  direccion        String?
+  alergias         String?
+  notas            String?
+  consultorioId    String
+  portal_password  String?
+  portal_activo    Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  consultorio     Consultorio         @relation(fields: [consultorioId], references: [id])
+  citas           Cita[]
+  expedientes     ExpedienteClinico[]
+  odontograma     Odontograma?
+  pagos           Pago[]
+  cotizaciones    Cotizacion[]
+  listaEspera     ListaEspera[]
+  planes          PlanTratamiento[]
+  recetas         Receta[]
+  consentimientos Consentimiento[]
+}
+
+model Cita {
+  id            String     @id @default(cuid())
+  pacienteId    String
+  dentistaId    String
+  consultorioId String
+  fecha         DateTime
+  hora_inicio   String
+  hora_fin      String
+  estado        EstadoCita @default(PROGRAMADA)
+  motivo        String?
+  notas         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  paciente    Paciente    @relation(fields: [pacienteId], references: [id])
+  dentista    User        @relation(fields: [dentistaId], references: [id])
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id])
+}
+
+model Tratamiento {
+  id          String  @id @default(cuid())
+  nombre      String
+  descripcion String?
+  precio_base Float
+
+  expedientes     ExpedienteClinico[]
+  cotizacionItems CotizacionItem[]
+  fases           FasePlan[]
+}
+
+model ExpedienteClinico {
+  id             String            @id @default(cuid())
+  pacienteId     String
+  dentistaId     String
+  fecha          DateTime          @default(now())
+  diagnostico    String
+  tratamientoId  String?
+  notas_clinicas String?
+  costo          Float
+  estatus        EstatusExpediente @default(PENDIENTE)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  paciente    Paciente     @relation(fields: [pacienteId], references: [id])
+  dentista    User         @relation(fields: [dentistaId], references: [id])
+  tratamiento Tratamiento? @relation(fields: [tratamientoId], references: [id])
+  pagos       Pago[]
+}
+
+model Odontograma {
+  id         String   @id @default(cuid())
+  pacienteId String   @unique
+  datos_json Json
+  updatedAt  DateTime @updatedAt
+
+  paciente Paciente @relation(fields: [pacienteId], references: [id])
+}
+
+model Pago {
+  id            String     @id @default(cuid())
+  pacienteId    String
+  consultorioId String
+  expedienteId  String?
+  monto_total   Float
+  monto_pagado  Float      @default(0)
+  saldo         Float
+  metodo_pago   MetodoPago @default(EFECTIVO)
+  fecha         DateTime   @default(now())
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  paciente    Paciente           @relation(fields: [pacienteId], references: [id])
+  consultorio Consultorio        @relation(fields: [consultorioId], references: [id])
+  expediente  ExpedienteClinico? @relation(fields: [expedienteId], references: [id])
+  abonos      Abono[]
+}
+
+model Abono {
+  id     String     @id @default(cuid())
+  pagoId String
+  monto  Float
+  metodo MetodoPago @default(EFECTIVO)
+  fecha  DateTime   @default(now())
+  notas  String?
+
+  pago Pago @relation(fields: [pagoId], references: [id])
+}
+
+model Inventario {
+  id              String   @id @default(cuid())
+  consultorioId   String
+  nombre          String
+  cantidad        Float
+  cantidad_minima Float
+  unidad          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id])
+}
+
+model Cotizacion {
+  id            String            @id @default(cuid())
+  pacienteId    String
+  consultorioId String
+  fecha         DateTime          @default(now())
+  validez_dias  Int               @default(30)
+  estatus       EstatusCotizacion @default(BORRADOR)
+  notas         String?
+  total         Float             @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  paciente    Paciente         @relation(fields: [pacienteId], references: [id])
+  consultorio Consultorio      @relation(fields: [consultorioId], references: [id])
+  items       CotizacionItem[]
+}
+
+model CotizacionItem {
+  id               String  @id @default(cuid())
+  cotizacionId     String
+  descripcion      String
+  cantidad         Int     @default(1)
+  precio_unitario  Float
+  subtotal         Float
+  tratamientoId    String?
+
+  cotizacion  Cotizacion   @relation(fields: [cotizacionId], references: [id], onDelete: Cascade)
+  tratamiento Tratamiento? @relation(fields: [tratamientoId], references: [id])
+}
+
+model ListaEspera {
+  id              String       @id @default(cuid())
+  consultorioId   String
+  pacienteId      String
+  dentistaId      String?
+  fecha_solicitud DateTime     @default(now())
+  motivo          String?
+  estado          EstadoEspera @default(ESPERANDO)
+  notas           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id])
+  paciente    Paciente    @relation(fields: [pacienteId], references: [id])
+  dentista    User?       @relation(fields: [dentistaId], references: [id])
+}
+
+model PlanTratamiento {
+  id            String   @id @default(cuid())
+  pacienteId    String
+  consultorioId String
+  nombre        String
+  notas         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  paciente    Paciente    @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id], onDelete: Cascade)
+  fases       FasePlan[]
+}
+
+model FasePlan {
+  id            String     @id @default(cuid())
+  planId        String
+  descripcion   String
+  tratamientoId String?
+  estado        EstadoFase @default(PENDIENTE)
+  orden         Int
+  notas         String?
+  createdAt     DateTime   @default(now())
+
+  plan        PlanTratamiento @relation(fields: [planId], references: [id], onDelete: Cascade)
+  tratamiento Tratamiento?    @relation(fields: [tratamientoId], references: [id])
+}
+
+model Receta {
+  id            String   @id @default(cuid())
+  pacienteId    String
+  dentistaId    String
+  consultorioId String
+  diagnostico   String?
+  medicamentos  Json
+  notas         String?
+  createdAt     DateTime @default(now())
+
+  paciente    Paciente    @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  dentista    User        @relation("RecetasDentista", fields: [dentistaId], references: [id])
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id], onDelete: Cascade)
+}
+
+model Consentimiento {
+  id            String    @id @default(cuid())
+  pacienteId    String
+  consultorioId String
+  tipo          String
+  texto         String    @db.Text
+  firmado       Boolean   @default(false)
+  fecha_firma   DateTime?
+  createdAt     DateTime  @default(now())
+
+  paciente    Paciente    @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id], onDelete: Cascade)
+}
+
+model BloqueoHorario {
+  id            String   @id @default(cuid())
+  consultorioId String
+  dentistaId    String?
+  fecha         DateTime
+  hora_inicio   String
+  hora_fin      String
+  motivo        String?
+  createdAt     DateTime @default(now())
+
+  consultorio Consultorio @relation(fields: [consultorioId], references: [id], onDelete: Cascade)
+  dentista    User?       @relation("BloqueosDentista", fields: [dentistaId], references: [id])
+}

@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app@14 . --typescript --eslint --app --no-tailwind --no-src-dir --import-alias \"@/*\" --yes)",
+      "Read(//c/Users/allen/**)",
+      "Bash(npx create-next-app@14 sistema-dental --typescript --eslint --app --no-tailwind --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(cp:*)",
+      "Bash(npm install:*)",
+      "Bash(npx prisma:*)",
+      "Bash(npx tsc:*)",
+      "Bash(docker --version)",
+      "Bash(psql --version)",
+      "Bash(pg_isready)",
+      "Bash(docker run:*)",
+      "Bash(winget --version)",
+      "Bash(choco --version)",
+      "Bash(winget install:*)",
+      "Bash(winget search:*)",
+      "Read(//c/Program Files/PostgreSQL//**)",
+      "Read(//c/Program Files \\(x86\\)/**)",
+      "Bash(/c/Program Files/PostgreSQL/17/bin/pg_isready:*)",
+      "Bash(/c/Program Files/PostgreSQL/17/bin/psql:*)",
+      "Bash(PGPASSWORD=postgres /c/Program Files/PostgreSQL/17/bin/psql:*)",
+      "Bash(npm run:*)",
+      "Bash(grep -n \"fetch.*then.*json\\\\|\\\\.then.*json\" /c/Users/allen/sistemaDental/app/expedientes/[id]/page.tsx)",
+      "Bash(grep:*)",
+      "Bash(mkdir -p \"C:/Users/allen/sistemaDental/app/api/planes/[id]\")",
+      "Bash(mkdir -p \"C:/Users/allen/sistemaDental/app/api/recetas/[id]\")",
+      "Bash(mkdir -p \"C:/Users/allen/sistemaDental/app/api/consentimientos/[id]\")",
+      "Bash(mkdir -p \"C:/Users/allen/sistemaDental/app/api/bloqueos/[id]\")"
+    ]
+  }
+}
