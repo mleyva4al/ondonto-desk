@@ -1,36 +1,173 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OdontoDesk - Sistema Dental
 
-## Getting Started
+Sistema completo de gestión dental desarrollado con Next.js 14, TypeScript, Prisma y PostgreSQL.
 
-First, run the development server:
+## 🚀 Características
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Dashboard administrativo** completo
+- **Gestión de pacientes** con historial clínico
+- **Agenda y citas** con calendario interactivo
+- **Expedientes médicos** detallados
+- **Sistema de pagos** y facturación
+- **Cotizaciones** y presupuestos
+- **Lista de espera** para pacientes
+- **Portal del paciente** con acceso seguro
+- **Estadísticas** y reportes
+- **API REST** completa
+- **Autenticación** con NextAuth.js
+
+## 🛠️ Tecnologías
+
+- **Frontend:** Next.js 14, React 18, TypeScript
+- **Backend:** Next.js API Routes
+- **Base de datos:** PostgreSQL con Prisma ORM
+- **Autenticación:** NextAuth.js
+- **UI:** Tailwind CSS (estilos personalizados)
+- **PDF:** jsPDF para generación de documentos
+- **Excel:** XLSX para exportación de datos
+
+## 📋 Requisitos del Sistema
+
+### Requisitos Mínimos
+- **Node.js:** v18.0.0 o superior
+- **npm:** v9.0.0 o superior
+- **PostgreSQL:** v13.0 o superior
+- **Git:** v2.30.0 o superior
+
+### Variables de Entorno
+
+Crear un archivo `.env.local` en la raíz del proyecto con las siguientes variables:
+
+```env
+# Base de datos
+DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/sistema_dental"
+
+# NextAuth.js
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="tu-secreto-muy-seguro-aqui"
+
+# JWT Secret (opcional, si usas JWT personalizado)
+JWT_SECRET="tu-jwt-secret-aqui"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Archivo .env.example
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Se incluye un archivo `.env.example` como referencia con todas las variables necesarias.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🚀 Instalación y Configuración
 
-## Learn More
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/mleyva4al/ondonto-desk.git
+   cd ondonto-desk
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Configurar la base de datos:**
+   - Crear una base de datos PostgreSQL
+   - Copiar `.env.example` a `.env.local`
+   - Configurar las variables de entorno
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Ejecutar migraciones:**
+   ```bash
+   npx prisma migrate dev
+   ```
 
-## Deploy on Vercel
+5. **Poblar datos de prueba (opcional):**
+   ```bash
+   npm run db:seed
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. **Iniciar el servidor de desarrollo:**
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+7. **Acceder a la aplicación:**
+   - Abrir [http://localhost:3000](http://localhost:3000)
+   - Credenciales de prueba:
+     - **Admin:** admin@dental.com / admin123
+     - **Dentista:** carlos@dental.com / dental123
+     - **Recepcionista:** ana@dental.com / recep123
+
+## 📁 Estructura del Proyecto
+
+```
+ondonto-desk/
+├── app/                    # Next.js App Router
+│   ├── api/               # API Routes
+│   ├── dashboard/         # Dashboard principal
+│   ├── pacientes/         # Gestión de pacientes
+│   ├── agenda/            # Sistema de citas
+│   └── ...
+├── components/            # Componentes React reutilizables
+├── lib/                   # Utilidades y configuración
+├── prisma/                # Schema y migraciones de BD
+├── types/                 # Definiciones TypeScript
+└── ...
+```
+
+## 🧪 Scripts Disponibles
+
+- `npm run dev` - Inicia servidor de desarrollo
+- `npm run build` - Construye para producción
+- `npm run start` - Inicia servidor de producción
+- `npm run lint` - Ejecuta ESLint
+- `npm run db:seed` - Pobla datos de prueba
+
+## 🔧 Desarrollo
+
+### Convenciones de Código
+- TypeScript estricto
+- ESLint configurado
+- Prettier para formato
+- Commits en español
+
+### Base de Datos
+- Usa Prisma Studio para inspeccionar datos: `npx prisma studio`
+- Las migraciones se generan automáticamente con `npx prisma migrate dev`
+
+## 📊 Funcionalidades Principales
+
+### 👥 Gestión de Usuarios
+- Tres roles: Admin, Dentista, Recepcionista
+- Control de permisos por rol
+- Autenticación segura
+
+### 🏥 Gestión de Pacientes
+- Registro completo de datos personales
+- Historial médico
+- Odontograma digital
+- Portal del paciente
+
+### 📅 Sistema de Citas
+- Calendario interactivo
+- Bloqueo de horarios
+- Recordatorios automáticos
+- Estados de citas
+
+### 💰 Sistema de Pagos
+- Facturación automática
+- Seguimiento de pagos
+- Abonos y saldos pendientes
+- Reportes financieros
+
+## 🤝 Contribución
+
+1. Fork el proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Commit tus cambios (`git commit -am 'Agrega nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT.
+
+## 📞 Soporte
+
+Para soporte técnico o preguntas, por favor contactar al equipo de desarrollo.
